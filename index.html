@@ -12,17 +12,21 @@
 .cassette-screw.a{top:5%;left:5%}.cassette-screw.b{top:5%;right:5%}.cassette-screw.c{bottom:5%;left:5%}.cassette-screw.d{bottom:5%;right:5%}
 .cassette-label{position:relative;z-index:2;height:28%;min-height:54px;margin:1.5% 3% 4%;padding:7px 12px 5px;background:linear-gradient(175deg,#eee6cf,#d8ceb3);color:#28241f;border-radius:3px 4px 2px 3px;box-shadow:0 2px 5px #0008;transform:rotate(-.35deg);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .cassette-label:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,#655b4b12 18px 19px);pointer-events:none}
-.cassette-label-title{font-family:"Comic Sans MS","Segoe Print","Bradley Hand",cursive;font-size:clamp(15px,3.5vw,23px);font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-.7deg);position:relative;z-index:1}
-.cassette-label-artist{font-family:"Comic Sans MS","Segoe Print",cursive;font-size:clamp(10px,2vw,13px);line-height:1.2;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.cassette-label-title{font-family:"Comic Sans MS","Segoe Print","Bradley Hand",cursive;font-size:clamp(15px,3.5vw,23px);font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;transform:rotate(-.7deg);position:relative;z-index:1;max-width:100%}
+.cassette-label-artist{font-family:"Comic Sans MS","Segoe Print",cursive;font-size:clamp(10px,2vw,13px);line-height:1.2;opacity:.78;white-space:nowrap;overflow:hidden;position:relative;z-index:1;max-width:100%}
 .cassette-window{position:relative;z-index:1;height:49%;margin:0 5%;border-radius:9px;background:linear-gradient(180deg,#111116,#09090d);border:2px solid #625d64;box-shadow:inset 0 2px 12px #000,0 1px 0 #ffffff18;display:flex;align-items:center;justify-content:space-around;overflow:hidden}
 .cassette-window:before{content:"";position:absolute;left:18%;right:18%;height:3px;top:50%;background:linear-gradient(90deg,#a58b5c,#e1c995 50%,#a58b5c);box-shadow:0 0 5px #d6bd84;opacity:.9}
 .reel{width:31%;aspect-ratio:1;border-radius:50%;position:relative;z-index:2;border:5px solid #aaa7a2;background:radial-gradient(circle,#29282d 0 15%,#a7a29a 16% 20%,#343239 21% 37%,#b5b0a5 38% 43%,#242329 44% 100%);box-shadow:0 0 0 3px #17171b,0 2px 7px #000;}
 .reel:before{content:"";position:absolute;inset:14%;border-radius:50%;border:3px dashed #d4d0c5;opacity:.8}
 .reel:after{content:"";position:absolute;width:18%;height:18%;left:41%;top:41%;border-radius:50%;background:#c6c0b4;box-shadow:0 0 0 3px #38363d}
 .cassette-bottom{position:absolute;bottom:3.5%;left:24%;right:24%;height:4%;border-radius:0 0 8px 8px;background:#09090d;border:1px solid #514c55}
-.cassette-playing .reel{animation:reel-spin 2.8s linear infinite}
-.cassette-playing .reel.right{animation-duration:2.1s;animation-direction:reverse}
-@keyframes reel-spin{to{transform:rotate(360deg)}}
+.cassette.cassette-playing .reel{animation:reel-spin 1.35s linear infinite!important;will-change:transform}
+.cassette.cassette-playing .reel.right{animation-duration:1.05s!important;animation-direction:reverse}
+@keyframes reel-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.cassette-marquee{display:inline-flex;align-items:center;gap:34px;min-width:max-content;white-space:nowrap;animation:cassette-marquee 11s linear infinite}
+.cassette-label-artist .cassette-marquee{animation-duration:13s}
+.cassette-marquee span{display:inline-block;white-space:nowrap}
+@keyframes cassette-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 #yt-player{position:absolute!important;width:1px!important;height:1px!important;left:-10000px!important;top:auto!important;overflow:hidden!important;opacity:.001!important;pointer-events:none!important}
 .video-panel{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;margin:0!important;border:0!important}
 @media(prefers-reduced-motion:reduce){.cassette-playing .reel{animation:none}}
@@ -133,7 +137,20 @@ let tracks=[],currentIndex=0,player=null,playerReady=false,isPlaying=false,shuff
 const formatTime=s=>{if(!Number.isFinite(s)||s<0)return'0:00';return Math.floor(s/60)+':'+Math.floor(s%60).toString().padStart(2,'0')};
 function getVideoId(t){if(t.youtubeId)return t.youtubeId;const u=t.url||'';const m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);return m?m[1]:''}
 function setStatus(m,e=false){$('status').textContent=m;$('status').classList.toggle('error',e)}
-function showTrack(i){const t=tracks[i];if(!t)return;const title=t.title||'Sin título',artist=t.artist||'Artista no especificado';$('title').textContent=title;$('artist').textContent=artist;$('album').textContent=t.album||'';$('cassette-title').textContent=title;$('cassette-artist').textContent=artist;document.querySelectorAll('.song').forEach((el,j)=>{el.classList.toggle('current',j===i);const d=el.querySelector('.song-duration');if(d)d.textContent=j===i&&isPlaying?'♫':(tracks[j].duration||'')})}
+function setCassetteLabel(id,text){
+ const el=$(id);el.replaceChildren();
+ const probe=document.createElement('span');probe.textContent=text;probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:inherit';
+ el.append(probe);
+ const overflows=probe.scrollWidth>el.clientWidth+4;
+ probe.remove();
+ if(overflows){
+  const track=document.createElement('span');track.className='cassette-marquee';
+  const a=document.createElement('span'),b=document.createElement('span');
+  a.textContent=text;b.textContent=text;track.append(a,b);el.append(track);
+ }else{el.textContent=text}
+}
+function showTrack(i){const t=tracks[i];if(!t)return;const title=t.title||'Sin título',artist=t.artist||'Artista no especificado';$('title').textContent=title;$('artist').textContent=artist;$('album').textContent=t.album||'';setCassetteLabel('cassette-title',title);setCassetteLabel('cassette-artist',artist);document.querySelectorAll('.song').forEach((el,j)=>{el.classList.toggle('current',j===i);const d=el.querySelector('.song-duration');if(d)d.textContent=j===i&&isPlaying?'♫':(tracks[j].duration||'')})}
+window.addEventListener('resize',()=>{if(tracks[currentIndex])showTrack(currentIndex)});
 function renderPlaylist(){const c=$('playlist');c.replaceChildren();tracks.forEach((t,i)=>{const b=document.createElement('button');b.className='song';b.type='button';b.addEventListener('click',()=>playTrack(i));const im=document.createElement('img');im.loading='lazy';im.alt='';im.src=t.cover||'';im.onerror=()=>im.style.visibility='hidden';const info=document.createElement('span');const title=document.createElement('div');title.className='song-title';title.textContent=t.title||'Sin título';const artist=document.createElement('div');artist.className='song-artist';artist.textContent=t.artist||'Artista no especificado';info.append(title,artist);const dur=document.createElement('span');dur.className='song-duration';dur.textContent=t.duration||'';b.append(im,info,dur);c.append(b)});$('count').textContent=tracks.length+' canciones';showTrack(currentIndex)}
 function normalizeTracks(raw){if(Array.isArray(raw))return raw;if(raw&&raw.playlists)return raw.playlists.map(p=>({name:p.name,description:p.description,tracks:(p.tracks||[]).map(t=>({title:t.title,artist:t.channelTitle,album:t.album||'',cover:t.thumbnail||'',duration:t.duration||'',youtubeId:(t.source&&t.source.videoId)||t.id||''}))}));return []}
 function selectPlaylist(i){if(!allPlaylists.length)return;activePlaylist=i;const p=allPlaylists[i];tracks=(p.tracks||[]).filter(t=>getVideoId(t));currentIndex=0;isPlaying=false;$('cassette').classList.remove('cassette-playing');$('play').textContent='▶';$('playlist-name').textContent=p.name||'Lista de reproducción';renderPlaylist();setStatus(tracks.length?'Lista cargada correctamente.':'Esta playlist todavía no tiene canciones.',!tracks.length);if(playerReady&&player.stopVideo)player.stopVideo();}
