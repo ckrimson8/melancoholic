@@ -30,10 +30,29 @@ def parse_doc(path):
     if raw.startswith('---\n'):
         parts = raw.split('\n---', 1)
         if len(parts) == 2:
-            for line in parts[0][4:].splitlines():
-                if ':' in line:
-                    key, value = line.split(':', 1)
-                    meta[key.strip().lower()] = value.strip().strip('"\'')
+            header = parts[0][4:].splitlines()
+            images = []
+            collecting_images = False
+            for line in header:
+                stripped = line.strip()
+                if collecting_images and stripped.startswith('- '):
+                    images.append(stripped[2:].strip().strip('"\''))
+                    continue
+                collecting_images = False
+                if ':' not in line:
+                    continue
+                key, value = line.split(':', 1)
+                key = key.strip().lower()
+                value = value.strip().strip('"\'')
+                if key == 'images':
+                    if value.startswith('[') and value.endswith(']'):
+                        images.extend(x.strip().strip('"\'') for x in value[1:-1].split(',') if x.strip())
+                    elif not value:
+                        collecting_images = True
+                else:
+                    meta[key] = value
+            if images:
+                meta['images'] = images
             body = parts[1].lstrip('\n')
     if not meta.get('title'):
         first = next((line.strip() for line in body.splitlines() if line.strip()), path.stem)
@@ -68,7 +87,13 @@ def generated_records(folder, kind):
         elif kind == 'diary':
             record.update({'date': meta.get('date', ''), 'text': body})
         else:
-            record.update({'type': meta.get('type', 'Hallazgo'), 'creator': meta.get('creator', ''), 'year': meta.get('year', ''), 'image': meta.get('image', ''), 'note': body})
+            images = meta.get('images', [])
+            if isinstance(images, str):
+                images = [images] if images else []
+            legacy_image = meta.get('image', '')
+            if legacy_image and legacy_image not in images:
+                images.insert(0, legacy_image)
+            record.update({'type': meta.get('type', 'Hallazgo'), 'creator': meta.get('creator', ''), 'year': meta.get('year', ''), 'image': legacy_image or (images[0] if images else ''), 'images': images, 'note': body})
         out.append(record)
     return out
 
