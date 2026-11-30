@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "assets/gallery/**"
+      - "assets/biblioteca/**"
       - "content/**"
       - "scripts/generate_gallery.py"
       - "scripts/generate_content.py"
