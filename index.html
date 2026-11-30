@@ -78,9 +78,21 @@
   .wall-caption{
     opacity:1;
   }
-}.photo{break-inside:avoid;margin:0 0 13px;background:#1b1a21;border:1px solid var(--line);border-radius:12px;overflow:hidden}.photo img{display:block;width:100%;height:auto;max-height:580px;object-fit:cover;background:#24232b}.photo figcaption{padding:9px 11px;color:var(--muted);font-size:11px}.entry-list,.library-grid,.writing-list{display:grid;gap:13px}.entry,.item-card,.writing-card{background:#1a191f;border:1px solid var(--line);border-radius:13px;padding:18px}.date,.type{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.15em}.entry h2,.item-card h2,.writing-card h2{font-size:19px;margin:5px 0 8px}.entry p,.item-card p,.writing-card p{color:#c2bbc8;white-space:pre-wrap;margin:0;font-size:14px}.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item-card img{width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin:10px 0}.item-card .meta{color:var(--muted);font-size:11px;margin-bottom:7px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #4a4350;border-radius:12px}.footer{border-top:1px solid var(--line);padding:25px 0 35px;margin-top:65px;color:#807989;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.notice{color:var(--muted);font-size:12px;margin:15px 0}.hidden{display:none!important}
+}.photo{break-inside:avoid;margin:0 0 13px;background:#1b1a21;border:1px solid var(--line);border-radius:12px;overflow:hidden}.photo img{display:block;width:100%;height:auto;max-height:580px;object-fit:cover;background:#24232b;cursor:zoom-in;transition:transform .25s}.photo img:hover{transform:scale(1.015)}.photo figcaption{padding:9px 11px;color:var(--muted);font-size:11px}.entry-list,.library-grid,.writing-list{display:grid;gap:13px}.entry,.item-card,.writing-card{background:#1a191f;border:1px solid var(--line);border-radius:13px;padding:18px}.date,.type{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.15em}.entry h2,.item-card h2,.writing-card h2{font-size:19px;margin:5px 0 8px}.entry p,.item-card p,.writing-card p{color:#c2bbc8;white-space:pre-wrap;margin:0;font-size:14px}.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item-card img{width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin:10px 0}.item-card .meta{color:var(--muted);font-size:11px;margin-bottom:7px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #4a4350;border-radius:12px}.footer{border-top:1px solid var(--line);padding:25px 0 35px;margin-top:65px;color:#807989;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.notice{color:var(--muted);font-size:12px;margin:15px 0}.hidden{display:none!important}
 @media(max-width:760px){.music-layout{grid-template-columns:1fr}.home-grid{grid-template-columns:repeat(2,1fr)}.topnote{display:none}.nav{gap:3px}.nav button{font-size:12px;padding:7px 10px}.hero{padding:48px 0 38px}#playlist{max-height:440px}.library-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.home-grid{grid-template-columns:1fr 1fr}.home-card{padding:15px;min-height:130px}.brand{font-size:17px}}
+
+/* Visor ampliado de la galería */
+.gallery-lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(7,7,10,.94);backdrop-filter:blur(8px)}
+.gallery-lightbox.open{display:flex}
+.gallery-lightbox-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(1100px,96vw);max-height:94vh}
+.gallery-lightbox img{display:block;max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;box-shadow:0 18px 60px #000b}
+.gallery-lightbox-caption{color:#e9e2ed;text-align:center;font-size:13px}
+.gallery-lightbox-actions{display:flex;gap:10px;align-items:center}
+.gallery-lightbox button,.gallery-lightbox a{border:1px solid #62566d;background:#211d27;color:#eeeaf2;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;cursor:pointer}
+.gallery-lightbox .gallery-close{position:fixed;top:16px;right:18px;width:42px;height:42px;padding:0;font-size:24px;line-height:1}
+body.gallery-modal-open{overflow:hidden}
+
 </style></head><body><div class="shell">
 <header class="topbar"><a class="brand" href="#inicio" data-go="inicio">MELANCO<span>HOLIC</span></a><div class="topnote">archivo personal · música · imágenes · memoria</div></header>
 <nav class="nav" aria-label="Navegación principal">
@@ -120,6 +132,16 @@
 
 Sound which comes from silence... is MUSIC.</p></div></section>
 </main><footer class="footer"><span>© Melancoholic · archivo personal</span><span>Hecho de música, imágenes y memoria.</span></footer></div>
+
+<div class="gallery-lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+  <button class="gallery-close" id="gallery-close" type="button" aria-label="Cerrar">×</button>
+  <div class="gallery-lightbox-inner">
+    <img id="gallery-lightbox-image" alt="">
+    <div class="gallery-lightbox-caption" id="gallery-lightbox-caption"></div>
+    <div class="gallery-lightbox-actions"><a id="gallery-open-original" href="#" target="_blank" rel="noopener">Abrir imagen original ↗</a><button id="gallery-close-bottom" type="button">Cerrar</button></div>
+  </div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 function go(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});if(location.hash!=='#'+view)history.replaceState(null,'','#'+view)}
@@ -127,8 +149,28 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 async function getJSON(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error(path+' ('+r.status+')');return r.json()}
 function safeText(v){return String(v??'')}
+function openGalleryImage(image,caption){
+ const modal=$('gallery-lightbox'), large=$('gallery-lightbox-image');
+ large.src=image;large.alt=caption||'Imagen de la galería';
+ $('gallery-lightbox-caption').textContent=caption||'';
+ $('gallery-open-original').href=image;
+ modal.classList.add('open');document.body.classList.add('gallery-modal-open');$('gallery-close').focus();
+}
+function closeGalleryImage(){
+ const modal=$('gallery-lightbox');modal.classList.remove('open');document.body.classList.remove('gallery-modal-open');
+ $('gallery-lightbox-image').removeAttribute('src');
+}
+$('gallery-grid').addEventListener('click',e=>{
+ const img=e.target.closest('.photo img');if(!img)return;
+ const caption=img.closest('.photo')?.querySelector('figcaption')?.textContent||'';
+ openGalleryImage(img.currentSrc||img.src,caption);
+});
+$('gallery-close').addEventListener('click',closeGalleryImage);
+$('gallery-close-bottom').addEventListener('click',closeGalleryImage);
+$('gallery-lightbox').addEventListener('click',e=>{if(e.target===$('gallery-lightbox'))closeGalleryImage()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('gallery-lightbox').classList.contains('open'))closeGalleryImage()});
 async function loadContent(){
- try{const a=await getJSON('./gallery.json');$('gallery-grid').innerHTML=a.map(x=>`<figure class="photo"><img loading="lazy" src="${safeText(x.image)}" alt=""><figcaption>${safeText(x.caption)}</figcaption></figure>`).join('')||'<div class="empty">Todavía no hay imágenes.</div>'}catch{$('gallery-grid').innerHTML='<div class="empty">Añade imágenes y registros en gallery.json.</div>'}
+ try{const a=await getJSON('./gallery.json');$('gallery-grid').innerHTML=a.map(x=>`<figure class="photo"><img loading="lazy" src="${safeText(x.image)}" alt=""><figcaption>${safeText(x.caption)}</figcaption></figure>`).join('')||'<div class="empty">Todavía no hay imágenes.</div>'}catch{$('gallery-grid').innerHTML='<div class="empty">No se encontraron imágenes. Sube fotografías a assets/gallery/.</div>'}
  try{const a=await getJSON('./diary.json');$('diary-list').innerHTML=a.slice().reverse().map(x=>`<article class="entry"><div class="date">${safeText(x.date)}</div><h2>${safeText(x.title)}</h2><p>${safeText(x.text)}</p></article>`).join('')||'<div class="empty">Todavía no hay entradas.</div>'}catch{$('diary-list').innerHTML='<div class="empty">No se pudo cargar diary.json.</div>'}
  try{const a=await getJSON('./library.json');$('library-list').innerHTML=a.map(x=>`<article class="item-card"><div class="type">${safeText(x.type)}</div><h2>${safeText(x.title)}</h2><div class="meta">${safeText(x.creator)} ${x.year?'· '+safeText(x.year):''}</div>${x.image?`<img loading="lazy" src="${safeText(x.image)}" alt="">`:''}<p>${safeText(x.note)}</p></article>`).join('')||'<div class="empty">Todavía no hay descubrimientos.</div>'}catch{$('library-list').innerHTML='<div class="empty">No se pudo cargar library.json.</div>'}
  try{const a=await getJSON('./writing.json');$('writing-list').innerHTML=a.map(x=>`<article class="writing-card">${x.date?`<div class="date">${safeText(x.date)}</div>`:''}<h2>${safeText(x.title)}</h2>${x.excerpt?`<p>${safeText(x.excerpt)}</p>`:''}<p style="margin-top:12px">${safeText(x.body)}</p></article>`).join('')||'<div class="empty">Todavía no hay textos.</div>'}catch{$('writing-list').innerHTML='<div class="empty">No se pudo cargar writing.json.</div>'}
