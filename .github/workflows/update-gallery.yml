@@ -1,0 +1,39 @@
+name: Actualizar galería
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "assets/gallery/**"
+      - "scripts/generate_gallery.py"
+      - ".github/workflows/update-gallery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Generar gallery.json
+        run: python scripts/generate_gallery.py
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet -- gallery.json; then
+            echo "La galería ya está actualizada."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gallery.json
+          git commit -m "Actualizar galería automáticamente"
+          git push
