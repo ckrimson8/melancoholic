@@ -4,8 +4,6 @@ type: Videojuego
 creator: Team Ico
 year: 2001
 images:
-  - assets/biblioteca/Tumblr_l_133516346444385.gif
-  - assets/biblioteca/Tumblr_l_133599782322864.gif
   - assets/biblioteca/Tumblr_l_134177994098643.gif
   - assets/biblioteca/Tumblr_l_134180348235564.gif
   - assets/biblioteca/Tumblr_l_134182215938486.gif
