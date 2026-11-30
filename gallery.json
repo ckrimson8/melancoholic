@@ -1,14 +1,10 @@
 [
   {
-    "image": "assets/gallery/prueba.jpg",
-    "caption": "Una imagen para guardar"
-  },
-  {
     "image": "assets/gallery/2Up91.png",
     "caption": "Noos"
   },
   {
-    "video": "assets/gallery/telaviv.mp4",
-    "caption": "Fragmentos visuales"
+    "image": "assets/gallery/prueba.jpg",
+    "caption": "Una imagen para guardar"
   }
 ]
