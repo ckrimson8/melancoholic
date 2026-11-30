@@ -125,7 +125,7 @@ body.gallery-modal-open{overflow:hidden}
 </section><section class="view" id="view-diario"><div class="section-head"><div class="kicker">Notas al margen</div><h1>Diario personal</h1><p>Pequeños registros de días, ideas y momentos.</p></div><div id="diary-list" class="entry-list"></div></section>
 <section class="view" id="view-biblioteca"><div class="section-head"><div class="kicker">Cosas por descubrir</div><h1>Biblioteca</h1><p>Libros, videojuegos, obras de arte, películas y otros hallazgos.</p></div><div id="library-list" class="library-grid"></div></section>
 <section class="view" id="view-escritura"><div class="section-head"><div class="kicker">Palabras que toman forma</div><h1>Escritura</h1><p>Poemas, relatos y textos que necesitan un poco más de espacio.</p></div><div id="writing-list" class="writing-list"></div></section>
-<section class="view" id="view-favoritos"><div class="section-head"><div class="kicker">Una pequeña selección</div><h1>Favoritos</h1><p>Un rincón reservado para aquello que quiero tener siempre cerca.</p></div><div class="empty"></div></section>
+<section class="view" id="view-favoritos"><div class="section-head"><div class="kicker">Una pequeña selección</div><h1>Favoritos</h1><p>Un rincón reservado para aquello que quiero tener siempre cerca.</p></div><div id="favorites-list" class="library-grid"></div></section>
 <section class="view" id="view-acerca"><div class="section-head"><div class="kicker">Detrás del archivo</div><h1>Acerca de</h1><p>Melancoholic es un espacio personal, en construcción constante.</p></div><div class="entry"><h2>Una colección de fragmentos</h2><p>Deseo resignificar mi dolor, necesito dar riendas a mi existencia porque simplemente no puedo elegir no vivir. Deseo que romperme sea motivo de descubrir nuevas maneras de reconstruirme. Así deba hacerlo una y otra vez.
 
 
@@ -148,7 +148,7 @@ function go(view){document.querySelectorAll('.view').forEach(v=>v.classList.togg
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 async function getJSON(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error(path+' ('+r.status+')');return r.json()}
-function safeText(v){return String(v??'')}
+function safeText(v){return String(v??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]))}
 function openGalleryImage(image,caption){
  const modal=$('gallery-lightbox'), large=$('gallery-lightbox-image');
  large.src=image;large.alt=caption||'Imagen de la galería';
@@ -174,6 +174,7 @@ async function loadContent(){
  try{const a=await getJSON('./diary.json');$('diary-list').innerHTML=a.slice().reverse().map(x=>`<article class="entry"><div class="date">${safeText(x.date)}</div><h2>${safeText(x.title)}</h2><p>${safeText(x.text)}</p></article>`).join('')||'<div class="empty">Todavía no hay entradas.</div>'}catch{$('diary-list').innerHTML='<div class="empty">No se pudo cargar diary.json.</div>'}
  try{const a=await getJSON('./library.json');$('library-list').innerHTML=a.map(x=>`<article class="item-card"><div class="type">${safeText(x.type)}</div><h2>${safeText(x.title)}</h2><div class="meta">${safeText(x.creator)} ${x.year?'· '+safeText(x.year):''}</div>${x.image?`<img loading="lazy" src="${safeText(x.image)}" alt="">`:''}<p>${safeText(x.note)}</p></article>`).join('')||'<div class="empty">Todavía no hay descubrimientos.</div>'}catch{$('library-list').innerHTML='<div class="empty">No se pudo cargar library.json.</div>'}
  try{const a=await getJSON('./writing.json');$('writing-list').innerHTML=a.map(x=>`<article class="writing-card">${x.date?`<div class="date">${safeText(x.date)}</div>`:''}<h2>${safeText(x.title)}</h2>${x.excerpt?`<p>${safeText(x.excerpt)}</p>`:''}<p style="margin-top:12px">${safeText(x.body)}</p></article>`).join('')||'<div class="empty">Todavía no hay textos.</div>'}catch{$('writing-list').innerHTML='<div class="empty">No se pudo cargar writing.json.</div>'}
+ try{const a=await getJSON('./favorites.json');$('favorites-list').innerHTML=a.map(x=>`<article class="item-card"><div class="type">${safeText(x.type||'Favorito')}</div><h2>${safeText(x.title)}</h2><div class="meta">${safeText(x.creator)} ${x.year?'· '+safeText(x.year):''}</div>${x.image?`<img loading="lazy" src="${safeText(x.image)}" alt="">`:''}<p>${safeText(x.note)}</p></article>`).join('')||'<div class="empty">Todavía no hay favoritos. Añade textos en content/favoritos/.</div>'}catch{$('favorites-list').innerHTML='<div class="empty">No se pudo cargar favorites.json.</div>'}
 }
 let tracks=[],currentIndex=0,player=null,playerReady=false,isPlaying=false,shuffle=false,repeatMode=0,progressTimer=null,allPlaylists=[],activePlaylist=0;
 const formatTime=s=>{if(!Number.isFinite(s)||s<0)return'0:00';return Math.floor(s/60)+':'+Math.floor(s%60).toString().padStart(2,'0')};
